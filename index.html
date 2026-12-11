@@ -2,40 +2,68 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Unisannio">
     <title>Libretto Unisannio - Luigi Brino</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a;
-            color: #f8fafc;
-            -webkit-tap-highlight-color: transparent;
-            padding-bottom: 95px;
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+        :root {
+            --safe-top: env(safe-area-inset-top, 20px);
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
         }
 
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
-        ::-webkit-scrollbar-track {
-            background: #1e293b;
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            overflow-x: hidden;
+            overscroll-behavior-y: none;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #3b82f6;
-            border-radius: 4px;
+
+        /* Evita zoom automatico su iPhone 14 quando si clicca sugli input */
+        input, select, textarea {
+            font-size: 16px !important;
+            background-color: #0f172a !important;
+            border: 1px solid #334155 !important;
+            color: #f8fafc !important;
+            border-radius: 14px;
+        }
+        input:focus, select:focus {
+            border-color: #38bdf8 !important;
+            outline: none;
+        }
+
+        .safe-header {
+            padding-top: calc(var(--safe-top) + 12px);
+        }
+
+        .safe-main {
+            padding-bottom: calc(var(--safe-bottom) + 96px);
+        }
+
+        .safe-nav {
+            padding-bottom: calc(var(--safe-bottom) + 8px);
         }
 
         .glass-card {
-            background: rgba(30, 41, 59, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(23, 32, 51, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
@@ -43,187 +71,277 @@
             background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
         }
 
-        .tab-active {
-            background-color: #3b82f6;
-            color: white;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        .pill-active {
+            background-color: #0ea5e9;
+            color: #090d16;
+            font-weight: 700;
         }
 
-        input[type="text"], input[type="number"], input[type="date"], select {
-            background-color: #0f172a !important;
-            border: 1px solid #334155 !important;
-            color: white !important;
-        }
-        input:focus, select:focus {
-            border-color: #3b82f6 !important;
-            outline: none;
-        }
-
-        /* Animazione Splash Screen 3 Secondi */
-        @keyframes progressFill {
+        /* Splash Screen 3 secondi */
+        @keyframes barLoad {
             from { width: 0%; }
             to { width: 100%; }
         }
-        .splash-progress {
-            animation: progressFill 3s linear forwards;
+        .splash-bar-anim {
+            animation: barLoad 3s linear forwards;
         }
-        .splash-fade-out {
+        .splash-hidden {
             opacity: 0;
             pointer-events: none;
         }
+
+        /* Transizione pagine */
+        .page-view {
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .page-view.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Nascondi scrollbar su iOS */
+        ::-webkit-scrollbar {
+            display: none;
+        }
     </style>
 </head>
-<body class="antialiased selection:bg-blue-500 selection:text-white overflow-hidden" id="app-body">
+<body class="overflow-hidden" id="root-body">
 
-    <!-- SPLASH SCREEN DI BENVENUTO (3 SECONDI) -->
-    <div id="welcome-splash" class="fixed inset-0 z-[100] bg-slate-950 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500">
-        <div class="w-16 h-16 rounded-2xl gradient-unisannio flex items-center justify-center shadow-2xl shadow-blue-500/30 mb-6">
+    <!-- SPLASH SCREEN 3 SECONDI -->
+    <div id="welcome-splash" class="fixed inset-0 z-[100] bg-[#090d16] flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500">
+        <div class="w-16 h-16 rounded-2xl gradient-unisannio flex items-center justify-center shadow-2xl shadow-sky-500/30 mb-6">
             <i class="fa-solid fa-graduation-cap text-3xl text-white"></i>
         </div>
-        <p id="splash-date" class="text-xs sm:text-sm font-semibold text-sky-400 uppercase tracking-widest mb-2">Caricamento...</p>
-        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white mb-3">BENVENUTO LUIGI</h1>
-        <p class="text-xs sm:text-sm text-slate-400 max-w-xs">Economia Aziendale • Università degli Studi del Sannio • Matr. 261008432</p>
-        
-        <div class="w-48 bg-slate-800 h-1.5 rounded-full overflow-hidden mt-8">
-            <div class="gradient-unisannio h-full splash-progress"></div>
+        <p id="splash-date" class="text-xs font-bold text-sky-400 uppercase tracking-widest mb-2">Caricamento...</p>
+        <h1 class="text-3xl font-black tracking-tight text-white mb-2">BENVENUTO LUIGI</h1>
+        <p class="text-xs text-slate-400 max-w-[260px] leading-relaxed">Economia Aziendale • Università degli Studi del Sannio • Matr. 261008432</p>
+        <div class="w-44 bg-slate-800 h-1.5 rounded-full overflow-hidden mt-8">
+            <div class="gradient-unisannio h-full splash-bar-anim"></div>
         </div>
     </div>
 
-    <!-- HEADER PRINCIPALE -->
-    <header class="sticky top-0 z-30 glass-card border-b border-slate-800 px-4 py-4">
-        <div class="max-w-3xl mx-auto flex justify-between items-center">
+    <!-- TOP HEADER FISSO CON SAFE AREA IPHONE 14 -->
+    <header class="sticky top-0 z-30 glass-card border-b border-slate-800/80 px-4 pb-3 safe-header">
+        <div class="max-w-md mx-auto flex items-center justify-between">
             <div>
-                <p id="current-date" class="text-xs font-medium text-sky-400 uppercase tracking-wider mb-0.5">Caricamento data...</p>
-                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Libretto Universitario</h1>
-                <p class="text-xs text-slate-400 mt-0.5">Economia Aziendale (L-18) • <span class="text-slate-300 font-medium">Unisannio</span> • Matr. 261008432</p>
+                <p id="header-date" class="text-[11px] font-semibold text-sky-400 uppercase tracking-wider">Venerdì 11 Dicembre</p>
+                <h1 id="header-title" class="text-lg font-extrabold text-white tracking-tight">Il Mio Libretto</h1>
             </div>
-            <div class="flex gap-2">
-                <button onclick="exportData()" title="Esporta Backup" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 transition">
-                    <i class="fa-solid fa-download text-sm"></i>
+            <div class="flex items-center gap-2">
+                <button onclick="exportBackup()" title="Esporta Backup" class="w-9 h-9 rounded-xl bg-slate-800/90 active:scale-95 flex items-center justify-center text-slate-300">
+                    <i class="fa-solid fa-download text-xs"></i>
                 </button>
-                <label title="Importa Backup" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 transition cursor-pointer">
-                    <i class="fa-solid fa-upload text-sm"></i>
-                    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
+                <label title="Importa Backup" class="w-9 h-9 rounded-xl bg-slate-800/90 active:scale-95 flex items-center justify-center text-slate-300 cursor-pointer">
+                    <i class="fa-solid fa-upload text-xs"></i>
+                    <input type="file" accept=".json" class="hidden" onchange="importBackup(event)">
                 </label>
-                <button onclick="resetToOfficialPlan()" title="Ripristina Piano Ufficiale" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-900/50 flex items-center justify-center text-slate-400 hover:text-rose-400 transition">
-                    <i class="fa-solid fa-rotate-left text-sm"></i>
+                <button onclick="resetPlan()" title="Ripristina Piano" class="w-9 h-9 rounded-xl bg-slate-800/90 active:scale-95 flex items-center justify-center text-rose-400">
+                    <i class="fa-solid fa-rotate-left text-xs"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <main class="max-w-3xl mx-auto px-4 pt-5 space-y-6">
+    <!-- CONTENITORE PRINCIPALE (OTTIMIZZATO PER IPHONE 14 390PX) -->
+    <main class="max-w-md mx-auto px-4 pt-4 safe-main">
 
-        <!-- TIP FUNZIONALE DINAMICO -->
-        <div class="glass-card rounded-2xl p-4 border-l-4 border-amber-400 flex items-start gap-3.5 shadow-lg">
-            <div class="w-8 h-8 rounded-full bg-amber-400/10 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-lightbulb"></i>
-            </div>
-            <div class="flex-1">
-                <div class="flex justify-between items-center">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Strategy Tip • Obiettivo Laurea 2027</span>
-                    <button onclick="nextTip()" class="text-xs text-slate-400 hover:text-white"><i class="fa-solid fa-rotate"></i></button>
-                </div>
-                <p id="smart-tip" class="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed"></p>
-            </div>
-        </div>
+        <!-- ========================================== -->
+        <!-- PAGINA 1: LIBRETTO & ESAMI                 -->
+        <!-- ========================================== -->
+        <section id="page-libretto" class="page-view active space-y-4">
 
-        <!-- KPI PRINCIPALI (MEDIE, BASE LAUREA, ESAMI MANCANTI) -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="glass-card rounded-2xl p-3.5">
-                <span class="text-xs text-slate-400 block">Media Ponderata</span>
-                <div class="flex items-baseline gap-1.5 mt-1">
-                    <span id="kpi-ponderata" class="text-2xl font-extrabold text-sky-400">0.00</span>
-                    <span class="text-xs text-slate-500">/ 30</span>
+            <!-- Tip Funzionale Compatto -->
+            <div class="glass-card rounded-2xl p-3.5 border-l-4 border-amber-400 flex items-start gap-3">
+                <i class="fa-solid fa-lightbulb text-amber-400 text-sm mt-0.5 shrink-0"></i>
+                <div class="flex-1 min-w-0">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Tip Laurea 2027</span>
+                        <button onclick="nextTip()" class="text-xs text-slate-400 px-1"><i class="fa-solid fa-rotate"></i></button>
+                    </div>
+                    <p id="smart-tip" class="text-xs text-slate-200 mt-1 leading-relaxed"></p>
                 </div>
             </div>
-            <div class="glass-card rounded-2xl p-3.5">
-                <span class="text-xs text-slate-400 block">Media Aritmetica</span>
-                <div class="flex items-baseline gap-1.5 mt-1">
-                    <span id="kpi-aritmetica" class="text-2xl font-extrabold text-indigo-400">0.00</span>
-                    <span class="text-xs text-slate-500">/ 30</span>
-                </div>
-            </div>
-            <div class="glass-card rounded-2xl p-3.5">
-                <span class="text-xs text-slate-400 block">Base di Laurea</span>
-                <div class="flex items-baseline gap-1.5 mt-1">
-                    <span id="kpi-laurea" class="text-2xl font-extrabold text-emerald-400">0.0</span>
-                    <span class="text-xs text-slate-500">/ 110</span>
-                </div>
-            </div>
-            <div class="glass-card rounded-2xl p-3.5">
-                <span class="text-xs text-slate-400 block">Esami Mancanti</span>
-                <div class="flex items-baseline gap-1.5 mt-1">
-                    <span id="kpi-mancanti" class="text-2xl font-extrabold text-rose-400">0</span>
-                    <span id="kpi-totali-label" class="text-xs text-slate-500">su 21</span>
-                </div>
-            </div>
-        </div>
 
-        <!-- BARRA PROGRESSO CFU (183 CFU TOTALI) -->
-        <div class="glass-card rounded-2xl p-4">
-            <div class="flex justify-between items-center text-xs mb-2">
-                <span class="font-semibold text-slate-300">Avanzamento Carriera (Esami + Tirocinio + Tesi)</span>
-                <span id="cfu-text" class="font-bold text-sky-400">0 / 183 CFU (0%)</span>
+            <!-- Griglia 4 KPI -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="glass-card rounded-2xl p-3.5">
+                    <span class="text-[11px] text-slate-400 block">Media Ponderata</span>
+                    <div class="flex items-baseline gap-1 mt-0.5">
+                        <span id="kpi-ponderata" class="text-2xl font-black text-sky-400">0.00</span>
+                        <span class="text-xs text-slate-500">/30</span>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5">
+                    <span class="text-[11px] text-slate-400 block">Media Aritmetica</span>
+                    <div class="flex items-baseline gap-1 mt-0.5">
+                        <span id="kpi-aritmetica" class="text-2xl font-black text-indigo-400">0.00</span>
+                        <span class="text-xs text-slate-500">/30</span>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5">
+                    <span class="text-[11px] text-slate-400 block">Base di Laurea</span>
+                    <div class="flex items-baseline gap-1 mt-0.5">
+                        <span id="kpi-laurea" class="text-2xl font-black text-emerald-400">0.0</span>
+                        <span class="text-xs text-slate-500">/110</span>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5">
+                    <span class="text-[11px] text-slate-400 block">Esami Mancanti</span>
+                    <div class="flex items-baseline gap-1.5 mt-0.5">
+                        <span id="kpi-mancanti" class="text-2xl font-black text-rose-400">8</span>
+                        <span id="kpi-totali-sub" class="text-xs text-slate-500">su 21</span>
+                    </div>
+                </div>
             </div>
-            <div class="w-full bg-slate-800 rounded-full h-3 overflow-hidden p-0.5">
-                <div id="cfu-bar" class="gradient-unisannio h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-400 mt-2">
-                <span id="cfu-exams-detail">Esami: 108 / 177 CFU</span>
-                <span id="cfu-extra-detail">Extra (Tirocinio/Tesi): 0 / 6 CFU</span>
-            </div>
-        </div>
 
-        <!-- SEZIONE GRAFICI -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Grafico Andamento Medie -->
+            <!-- Barra CFU Totali (183 CFU) -->
+            <div class="glass-card rounded-2xl p-3.5">
+                <div class="flex justify-between items-center text-xs mb-1.5">
+                    <span class="font-semibold text-slate-300">Crediti Acquisiti</span>
+                    <span id="cfu-label" class="font-bold text-sky-400">108 / 183 CFU (59%)</span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                    <div id="cfu-bar" class="gradient-unisannio h-full rounded-full transition-all duration-500" style="width: 59%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1.5">
+                    <span id="cfu-exams-sub">Esami: 108 / 177 CFU</span>
+                    <span id="cfu-extra-sub">Tirocinio & Tesi: 0 / 6 CFU</span>
+                </div>
+            </div>
+
+            <!-- Intestazione Lista + Bottone Aggiungi + Filtri Anno -->
+            <div class="pt-1 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-white">Esami per Anno</h2>
+                    <button onclick="openExamModal()" class="gradient-unisannio text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg shadow-sky-500/20 flex items-center gap-1.5 active:scale-95 transition">
+                        <i class="fa-solid fa-plus"></i> Nuovo Esame
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+                    <button onclick="setYearFilter('all')" id="yf-all" class="pill-active py-1.5 rounded-lg text-xs transition">Tutti</button>
+                    <button onclick="setYearFilter('1')" id="yf-1" class="py-1.5 rounded-lg text-xs text-slate-400 font-semibold transition">1° Anno</button>
+                    <button onclick="setYearFilter('2')" id="yf-2" class="py-1.5 rounded-lg text-xs text-slate-400 font-semibold transition">2° Anno</button>
+                    <button onclick="setYearFilter('3')" id="yf-3" class="py-1.5 rounded-lg text-xs text-slate-400 font-semibold transition">3° Anno</button>
+                </div>
+            </div>
+
+            <!-- Lista Esami Raggruppata -->
+            <div id="exams-list-container" class="space-y-5"></div>
+
+            <!-- Attività Extra-Esame (Tirocinio + Prova Finale) -->
+            <div class="pt-2 space-y-2.5">
+                <div class="flex items-center justify-between px-0.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Tirocinio e Prova Finale (6 CFU)</h3>
+                    <span class="text-[10px] text-slate-500">Esclusi dagli esami mancanti</span>
+                </div>
+                <div id="extra-list-container" class="space-y-2"></div>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGINA 2: CALENDARIO APPELLI               -->
+        <!-- ========================================== -->
+        <section id="page-calendario" class="page-view space-y-4">
+
+            <!-- Header Mese Calendario -->
             <div class="glass-card rounded-2xl p-4">
-                <h2 class="text-sm font-bold text-slate-200 mb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-chart-line text-sky-400"></i> Andamento Voti e Media Ponderata
-                </h2>
-                <div class="h-52">
+                <div class="flex items-center justify-between mb-4">
+                    <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center text-slate-300 active:scale-95">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <h2 id="cal-month-title" class="text-base font-extrabold text-white capitalize">Dicembre 2026</h2>
+                    <button onclick="changeMonth(1)" class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center text-slate-300 active:scale-95">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Giorni Settimana -->
+                <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 mb-2">
+                    <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
+                </div>
+
+                <!-- Griglia Giorni -->
+                <div id="cal-days-grid" class="grid grid-cols-7 gap-1 text-center"></div>
+            </div>
+
+            <!-- Dettaglio Giorno Selezionato -->
+            <div class="glass-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-sky-400 tracking-wider">Data Selezionata</span>
+                        <h3 id="selected-date-label" class="text-sm font-bold text-white">Oggi</h3>
+                    </div>
+                    <button onclick="openScheduleModal()" class="gradient-unisannio text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 active:scale-95">
+                        <i class="fa-solid fa-calendar-plus"></i> Fissa Esame
+                    </button>
+                </div>
+                <div id="day-events-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Prossimi Appelli in Programma -->
+            <div class="space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">Prossimi Esami Pianificati</h3>
+                <div id="upcoming-exams-list" class="space-y-2"></div>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGINA 3: GRAFICI E ANALISI MEDIA          -->
+        <!-- ========================================== -->
+        <section id="page-grafici" class="page-view space-y-4">
+
+            <!-- Grafico Andamento Voti e Media Ponderata -->
+            <div class="glass-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Andamento Voti & Media</h2>
+                        <p class="text-[11px] text-slate-400">Evoluzione cronologica dei 13 esami</p>
+                    </div>
+                    <span id="badge-trend-pond" class="text-xs font-extrabold bg-sky-500/15 text-sky-400 px-2.5 py-1 rounded-lg">22.00</span>
+                </div>
+                <div class="h-60 w-full">
                     <canvas id="trendChart"></canvas>
                 </div>
             </div>
 
-            <!-- Grafico Esami Sostenuti vs Mancanti -->
+            <!-- Grafico Avanzamento Esami (Ciambella) -->
             <div class="glass-card rounded-2xl p-4">
-                <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-pie text-emerald-400"></i> Avanzamento Esami (su 21)
-                    </h2>
-                    <span id="chart-ratio-badge" class="text-[11px] bg-emerald-500/15 text-emerald-400 px-2.5 py-0.5 rounded-lg font-bold">
-                        13 / 21
-                    </span>
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Completamento Esami</h2>
+                        <p class="text-[11px] text-slate-400">Esami superati vs mancanti (su 21)</p>
+                    </div>
+                    <span id="badge-donut-ratio" class="text-xs font-extrabold bg-emerald-500/15 text-emerald-400 px-2.5 py-1 rounded-lg">13 / 21</span>
                 </div>
-                <div class="h-52 flex items-center justify-center relative">
+                <div class="h-52 w-full flex items-center justify-center">
                     <canvas id="progressChart"></canvas>
                 </div>
             </div>
-        </div>
 
-        <!-- SIMULATORE PROSSIMO ESAME -->
-        <div class="glass-card rounded-2xl p-4">
-            <div class="flex items-center justify-between cursor-pointer" onclick="toggleSimulator()">
-                <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-                    <i class="fa-solid fa-calculator text-purple-400"></i> Simulatore Impatto Prossimo Esame
+            <!-- Simulatore Voto Prossimo Esame -->
+            <div class="glass-card rounded-2xl p-4 space-y-3">
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-purple-400"></i> Simulatore Prossimo Esame
                 </h2>
-                <i id="sim-chevron" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform"></i>
-            </div>
-            <div id="simulator-body" class="hidden mt-4 pt-3 border-t border-slate-800">
-                <div class="grid grid-cols-2 gap-3 mb-3">
+                <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-[11px] text-slate-400 mb-1">CFU Prossimo Esame</label>
-                        <select id="sim-cfu" onchange="runSimulation()" class="w-full rounded-xl px-3 py-2 text-sm">
-                            <option value="6">6 CFU (es. Pubblico, Strategia)</option>
-                            <option value="9" selected>9 CFU (es. Statistica, Comm.)</option>
+                        <label class="block text-[11px] text-slate-400 mb-1">CFU Esame</label>
+                        <select id="sim-cfu" onchange="runSimulation()" class="w-full px-3 py-2.5 text-sm">
+                            <option value="6">6 CFU (Pubblico/Strategia)</option>
+                            <option value="9" selected>9 CFU (Statistica/Comm.)</option>
                             <option value="12">12 CFU</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] text-slate-400 mb-1">Voto Ipotizzato</label>
-                        <select id="sim-grade" onchange="runSimulation()" class="w-full rounded-xl px-3 py-2 text-sm">
+                        <label class="block text-[11px] text-slate-400 mb-1">Voto Previsto</label>
+                        <select id="sim-grade" onchange="runSimulation()" class="w-full px-3 py-2.5 text-sm">
                             <option value="30">30 / 30L</option>
                             <option value="29">29</option>
                             <option value="28" selected>28</option>
@@ -240,87 +358,63 @@
                         </select>
                     </div>
                 </div>
-                <div class="bg-slate-900/80 rounded-xl p-3 flex justify-around text-center border border-slate-800">
-                    <div>
-                        <span class="text-[11px] text-slate-400 block">Nuova Ponderata</span>
-                        <span id="sim-res-pond" class="text-base font-bold text-sky-400">-</span>
+                <div class="bg-slate-900/90 rounded-xl p-3 grid grid-cols-2 text-center border border-slate-800">
+                    <div class="border-r border-slate-800 pr-2">
+                        <span class="text-[10px] text-slate-400 block">Nuova Ponderata</span>
+                        <span id="sim-pond" class="text-base font-extrabold text-sky-400">-</span>
                     </div>
-                    <div class="border-l border-slate-800"></div>
-                    <div>
-                        <span class="text-[11px] text-slate-400 block">Nuova Base Laurea</span>
-                        <span id="sim-res-laurea" class="text-base font-bold text-emerald-400">-</span>
+                    <div class="pl-2">
+                        <span class="text-[10px] text-slate-400 block">Nuova Base Laurea</span>
+                        <span id="sim-laurea" class="text-base font-extrabold text-emerald-400">-</span>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- LISTA ESAMI RAGGRUPPATI PER ANNO -->
-        <div class="space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2 class="text-base font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-graduation-cap text-sky-400"></i> Piano di Studi (21 Esami)
-                </h2>
-                
-                <!-- Filtri Anno -->
-                <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
-                    <button onclick="setFilter('all')" id="filter-all" class="tab-active px-3 py-1.5 rounded-lg text-xs font-semibold transition">Tutti</button>
-                    <button onclick="setFilter('1')" id="filter-1" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">1° Anno</button>
-                    <button onclick="setFilter('2')" id="filter-2" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">2° Anno</button>
-                    <button onclick="setFilter('3')" id="filter-3" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">3° Anno</button>
-                </div>
-            </div>
-
-            <!-- Contenitore Esami -->
-            <div id="exams-container" class="space-y-6">
-                <!-- Generato via JS -->
-            </div>
-        </div>
-
-        <!-- SEZIONE SEPARATA: TIROCINIO & PROVA FINALE -->
-        <div class="pt-2 space-y-3">
-            <div class="flex items-center justify-between px-1">
-                <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                    <i class="fa-solid fa-award"></i> Attività Extra-Esame (6 CFU)
-                </h2>
-                <span class="text-[11px] text-slate-400">Non contano negli esami mancanti</span>
-            </div>
-            <div id="extra-activities-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <!-- Generato via JS -->
-            </div>
-        </div>
+        </section>
 
     </main>
 
-    <!-- FLOATING ACTION BUTTON PER AGGIUNGERE ESAME -->
-    <div class="fixed bottom-6 right-6 z-40">
-        <button onclick="openExamModal()" class="gradient-unisannio hover:opacity-95 text-white font-bold px-5 py-3.5 rounded-full shadow-xl shadow-blue-500/30 flex items-center gap-2.5 transition transform active:scale-95">
-            <i class="fa-solid fa-plus text-lg"></i>
-            <span class="text-sm">Aggiungi Esame</span>
-        </button>
-    </div>
+    <!-- BOTTOM TAB BAR NATIVA PER IPHONE 14 -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 glass-card border-t border-slate-800/90 px-4 pt-2 safe-nav">
+        <div class="max-w-md mx-auto grid grid-cols-3 gap-1">
+            <button onclick="switchPage('libretto')" id="nav-libretto" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-sky-400 transition">
+                <i class="fa-solid fa-book-open text-lg mb-1"></i>
+                <span class="text-[10px] font-bold">Libretto</span>
+            </button>
+            <button onclick="switchPage('calendario')" id="nav-calendario" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
+                <i class="fa-solid fa-calendar-days text-lg mb-1"></i>
+                <span class="text-[10px] font-semibold">Calendario</span>
+            </button>
+            <button onclick="switchPage('grafici')" id="nav-grafici" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
+                <i class="fa-solid fa-chart-line text-lg mb-1"></i>
+                <span class="text-[10px] font-semibold">Andamento</span>
+            </button>
+        </div>
+    </nav>
 
-    <!-- MODAL AGGIUNGI / MODIFICA ESAME -->
-    <div id="exam-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="glass-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border border-slate-700 max-h-[92vh] overflow-y-auto">
+    <!-- MODAL MODIFICA / AGGIUNGI ESAME -->
+    <div id="exam-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-end justify-center">
+        <div class="glass-card w-full max-w-md rounded-t-3xl p-5 border-t border-slate-700 max-h-[90dvh] overflow-y-auto" style="padding-bottom: calc(var(--safe-bottom) + 20px);">
+            <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mb-4"></div>
             <div class="flex justify-between items-center mb-4">
-                <h3 id="modal-title" class="text-lg font-bold text-white">Dettaglio Esame</h3>
-                <button onclick="closeExamModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <h3 id="modal-exam-title" class="text-base font-extrabold text-white">Dettaglio Esame</h3>
+                <button onclick="closeExamModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <form id="exam-form" onsubmit="saveExam(event)" class="space-y-4">
-                <input type="hidden" id="exam-id">
-                
+            <form onsubmit="saveExam(event)" class="space-y-3.5">
+                <input type="hidden" id="f-id">
+
                 <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Nome Insegnamento *</label>
-                    <input type="text" id="exam-name" required placeholder="Es. Diritto Pubblico..." class="w-full rounded-xl px-3.5 py-2.5 text-sm">
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Nome Materia *</label>
+                    <input type="text" id="f-name" required placeholder="Es. Diritto Pubblico" class="w-full px-3.5 py-2.5">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Anno di Corso *</label>
-                        <select id="exam-year" required class="w-full rounded-xl px-3.5 py-2.5 text-sm">
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Anno *</label>
+                        <select id="f-year" class="w-full px-3.5 py-2.5">
                             <option value="1">1° Anno</option>
                             <option value="2">2° Anno</option>
                             <option value="3">3° Anno</option>
@@ -328,276 +422,787 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-300 mb-1">CFU *</label>
-                        <input type="number" id="exam-cfu" required min="1" max="30" value="9" class="w-full rounded-xl px-3.5 py-2.5 text-sm">
+                        <input type="number" id="f-cfu" required min="1" max="30" value="9" class="w-full px-3.5 py-2.5">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Stato</label>
+                    <select id="f-status" onchange="updateModalVisibility()" class="w-full px-3.5 py-2.5">
+                        <option value="passed">Superato (Con Voto)</option>
+                        <option value="pending">Da Sostenere</option>
+                    </select>
+                </div>
+
+                <!-- Campi se Superato -->
+                <div id="box-passed" class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Stato Esame</label>
-                        <select id="exam-status" onchange="toggleModalFields()" class="w-full rounded-xl px-3.5 py-2.5 text-sm">
-                            <option value="passed">Superato (Con Voto)</option>
-                            <option value="pending">Da Sostenere</option>
-                        </select>
-                    </div>
-                    <div id="grade-container">
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Voto Finale (18 - 30)</label>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Voto (18-30)</label>
                         <div class="flex items-center gap-2">
-                            <input type="number" id="exam-grade" min="18" max="30" value="28" class="w-full rounded-xl px-3.5 py-2.5 text-sm">
-                            <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer shrink-0 bg-slate-900 px-2.5 py-2.5 rounded-xl border border-slate-700">
-                                <input type="checkbox" id="exam-lode" class="rounded text-blue-500"> Lode
+                            <input type="number" id="f-grade" min="18" max="30" value="25" class="w-full px-3 py-2.5">
+                            <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-slate-900 px-2.5 py-2.5 rounded-xl border border-slate-700 shrink-0">
+                                <input type="checkbox" id="f-lode" class="w-4 h-4 accent-sky-500"> Lode
                             </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Data Esame</label>
+                        <input type="date" id="f-date" class="w-full px-3 py-2.5">
+                    </div>
+                </div>
+
+                <!-- Campi se Da Sostenere (Intercorso + Data Appello Pianificata) -->
+                <div id="box-pending" class="space-y-3 hidden">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Data Appello Pianificata (Opzionale)</label>
+                        <input type="date" id="f-planned-date" class="w-full px-3.5 py-2.5">
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-purple-500/30 rounded-2xl p-3.5 space-y-2.5">
+                        <label class="flex items-center gap-2.5 cursor-pointer">
+                            <input type="checkbox" id="f-has-intercorso" onchange="toggleIntercorsoBox()" class="w-4 h-4 accent-purple-500">
+                            <span class="text-xs font-semibold text-purple-300">Ho fatto una prova intercorso</span>
+                        </label>
+                        <div id="box-intercorso-grade" class="hidden">
+                            <label class="block text-[11px] text-slate-400 mb-1">Voto / Esito Intercorso</label>
+                            <input type="text" id="f-intercorso-grade" placeholder="Es. 19, 25, Idoneo..." class="w-full px-3 py-2">
                         </div>
                     </div>
                 </div>
 
-                <!-- SEZIONE PROVA INTERCORSO -->
-                <div id="intercorso-container" class="bg-slate-900/90 border border-purple-500/30 rounded-2xl p-3.5 space-y-3 hidden">
-                    <label class="flex items-center gap-2.5 cursor-pointer">
-                        <input type="checkbox" id="exam-has-intercorso" onchange="toggleIntercorsoInput()" class="w-4 h-4 rounded accent-purple-500">
-                        <span class="text-xs font-semibold text-purple-300">Ho già sostenuto una prova intercorso</span>
-                    </label>
-                    <div id="intercorso-grade-box" class="hidden pt-1">
-                        <label class="block text-[11px] text-slate-400 mb-1">Voto / Esito Intercorso</label>
-                        <input type="text" id="exam-intercorso-grade" placeholder="Es. 19, 24, Idoneo..." class="w-full rounded-xl px-3 py-2 text-sm">
-                    </div>
-                </div>
-
-                <div id="date-container">
-                    <label class="block text-xs font-medium text-slate-300 mb-1">Data Verbalizzazione</label>
-                    <input type="date" id="exam-date" class="w-full rounded-xl px-3.5 py-2.5 text-sm">
-                </div>
-
-                <div class="pt-2 flex gap-3">
-                    <button type="button" id="delete-btn" onclick="deleteCurrentExam()" class="hidden px-4 py-3 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 font-semibold text-sm transition">
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" id="btn-delete-exam" onclick="deleteExam()" class="hidden px-4 py-3 rounded-xl bg-rose-500/15 text-rose-400 font-bold text-sm">
                         <i class="fa-solid fa-trash"></i>
                     </button>
-                    <button type="submit" class="flex-1 gradient-unisannio text-white font-bold py-3 rounded-xl shadow-lg text-sm transition">
-                        Salva nel Libretto
+                    <button type="submit" class="flex-1 gradient-unisannio text-white font-bold py-3 rounded-xl shadow-lg text-sm">
+                        Salva Modifiche
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- MODAL RAPIDO FISSA APPELLO DA CALENDARIO -->
+    <div id="schedule-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-end justify-center">
+        <div class="glass-card w-full max-w-md rounded-t-3xl p-5 border-t border-slate-700" style="padding-bottom: calc(var(--safe-bottom) + 20px);">
+            <div class="w-10 h-1 bg-slate-600 rounded-full mx-auto mb-4"></div>
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-base font-extrabold text-white">Pianifica Esame in Calendario</h3>
+                <button onclick="closeScheduleModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="saveScheduledExam(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Seleziona Materia da Sostenere</label>
+                    <select id="sched-exam-id" required class="w-full px-3.5 py-2.5"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Data dell'Appello</label>
+                    <input type="date" id="sched-date" required class="w-full px-3.5 py-2.5">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Nota (es. Scritto, Orale, Aula)</label>
+                    <input type="text" id="sched-note" placeholder="Es. Primo appello invernale" class="w-full px-3.5 py-2.5">
+                </div>
+                <button type="submit" class="w-full gradient-unisannio text-white font-bold py-3 rounded-xl shadow-lg text-sm">
+                    Aggiungi al Calendario
+                </button>
+            </form>
+        </div>
+    </div>
+
     <script>
-        // --- GESTIONE SPLASH SCREEN 3 SECONDI ---
+        // ==========================================
+        // 1. SPLASH SCREEN 3 SECONDI ALL'APERTURA
+        // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 const splash = document.getElementById('welcome-splash');
-                const body = document.getElementById('app-body');
-                splash.classList.add('splash-fade-out');
+                const body = document.getElementById('root-body');
+                splash.classList.add('splash-hidden');
                 body.classList.remove('overflow-hidden');
-                setTimeout(() => {
-                    splash.style.display = 'none';
-                }, 500);
+                setTimeout(() => { splash.style.display = 'none'; }, 500);
             }, 3000);
         });
 
-        // --- CHIAVI LOCALSTORAGE ---
-        const STORAGE_KEY = 'unisannio_luigi_piano_v2';
-        const EXTRA_KEY = 'unisannio_luigi_extra_v2';
+        // ==========================================
+        // 2. DATI PIANO DI STUDI UFFICIALE LUIGI BRINO
+        // ==========================================
+        const KEY_EXAMS = 'unisannio_luigi_v3_exams';
+        const KEY_EXTRAS = 'unisannio_luigi_v3_extras';
 
-        // --- PIANO DI STUDI UFFICIALE DI LUIGI BRINO (21 ESAMI = 177 CFU) ---
-        const officialExams = [
+        const defaultExams = [
             // 1° ANNO (54 CFU - COMPLETATO)
-            { id: '261007', name: 'Elementi di Informatica', year: '1', cfu: 3, status: 'passed', grade: 24, lode: false, date: '2024-12-13', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261065', name: 'Fondamenti di Economia Politica', year: '1', cfu: 12, status: 'passed', grade: 23, lode: false, date: '2025-03-26', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261004', name: 'Metodi Matematici per l\'Economia e la Finanza', year: '1', cfu: 9, status: 'passed', grade: 20, lode: false, date: '2025-10-21', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261003', name: 'Economia Aziendale', year: '1', cfu: 9, status: 'passed', grade: 18, lode: false, date: '2025-12-16', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261036', name: 'Lingua Inglese', year: '1', cfu: 6, status: 'passed', grade: 22, lode: false, date: '2026-05-21', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261064', name: 'Storia Economica', year: '1', cfu: 6, status: 'passed', grade: 28, lode: false, date: '2026-05-21', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261005', name: 'Diritto Privato', year: '1', cfu: 9, status: 'passed', grade: 19, lode: false, date: '2026-10-20', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261007', name: 'Elementi di Informatica', year: '1', cfu: 3, status: 'passed', grade: 24, lode: false, date: '2024-12-13', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261065', name: 'Fondamenti di Economia Politica', year: '1', cfu: 12, status: 'passed', grade: 23, lode: false, date: '2025-03-26', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261004', name: 'Metodi Matematici per l\'Economia e la Finanza', year: '1', cfu: 9, status: 'passed', grade: 20, lode: false, date: '2025-10-21', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261003', name: 'Economia Aziendale', year: '1', cfu: 9, status: 'passed', grade: 18, lode: false, date: '2025-12-16', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261036', name: 'Lingua Inglese', year: '1', cfu: 6, status: 'passed', grade: 22, lode: false, date: '2026-05-21', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261064', name: 'Storia Economica', year: '1', cfu: 6, status: 'passed', grade: 28, lode: false, date: '2026-05-21', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261005', name: 'Diritto Privato', year: '1', cfu: 9, status: 'passed', grade: 19, lode: false, date: '2026-10-20', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
 
             // 2° ANNO (69 CFU - 5 SUPERATI, 3 MANCANTI)
-            { id: '261148', name: 'Management', year: '2', cfu: 9, status: 'passed', grade: 22, lode: false, date: '2026-01-27', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261186', name: 'Ragioneria Generale ed Applicata', year: '2', cfu: 12, status: 'passed', grade: 22, lode: false, date: '2026-05-19', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261013', name: 'Matematica Finanziaria', year: '2', cfu: 6, status: 'passed', grade: 20, lode: false, date: '2026-07-02', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261034', name: 'Politica Economica', year: '2', cfu: 9, status: 'passed', grade: 22, lode: false, date: '2026-07-08', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261032', name: 'Economia Agro-Alimentare', year: '2', cfu: 9, status: 'passed', grade: 24, lode: false, date: '2026-09-07', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261006', name: 'Istituzioni di Diritto Pubblico', year: '2', cfu: 6, status: 'pending', grade: null, lode: false, date: '', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261012', name: 'Statistica', year: '2', cfu: 9, status: 'pending', grade: null, lode: false, date: '', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261164', name: 'Sviluppo Rurale Sostenibile', year: '2', cfu: 9, status: 'pending', grade: null, lode: false, date: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261148', name: 'Management', year: '2', cfu: 9, status: 'passed', grade: 22, lode: false, date: '2026-01-27', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261186', name: 'Ragioneria Generale ed Applicata', year: '2', cfu: 12, status: 'passed', grade: 22, lode: false, date: '2026-05-19', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261013', name: 'Matematica Finanziaria', year: '2', cfu: 6, status: 'passed', grade: 20, lode: false, date: '2026-07-02', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261034', name: 'Politica Economica', year: '2', cfu: 9, status: 'passed', grade: 22, lode: false, date: '2026-07-08', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261032', name: 'Economia Agro-Alimentare', year: '2', cfu: 9, status: 'passed', grade: 24, lode: false, date: '2026-09-07', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261006', name: 'Istituzioni di Diritto Pubblico', year: '2', cfu: 6, status: 'pending', grade: null, lode: false, date: '', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261012', name: 'Statistica', year: '2', cfu: 9, status: 'pending', grade: null, lode: false, date: '', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261164', name: 'Sviluppo Rurale Sostenibile', year: '2', cfu: 9, status: 'pending', grade: null, lode: false, date: '', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
 
-            // 3° ANNO (54 CFU DI ESAMI - 1 SUPERATO, 5 MANCANTI)
-            { id: '261017', name: 'Marketing', year: '3', cfu: 9, status: 'passed', grade: 23, lode: false, date: '2026-12-01', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261183', name: 'Rapporti di Lavoro e Relazioni Sindacali nell\'Impresa', year: '3', cfu: 6, status: 'pending', grade: null, lode: false, date: '', hasIntercorso: true, intercorsoGrade: '19' },
-            { id: '261179', name: 'Diritto Commerciale e del Sistema Finanziario', year: '3', cfu: 9, status: 'pending', grade: null, lode: false, date: '', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261018', name: 'Strategia', year: '3', cfu: 6, status: 'pending', grade: null, lode: false, date: '', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261027', name: 'Organizzazione Aziendale', year: '3', cfu: 9, status: 'pending', grade: null, lode: false, date: '', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261169', name: 'Geografia Economica e Politica', year: '3', cfu: 9, status: 'pending', grade: null, lode: false, date: '', hasIntercorso: false, intercorsoGrade: '' },
-            { id: '261041', name: 'Business Planning', year: '3', cfu: 6, status: 'pending', grade: null, lode: false, date: '', hasIntercorso: false, intercorsoGrade: '' }
+            // 3° ANNO (54 CFU - 1 SUPERATO, 5 MANCANTI)
+            { id: '261017', name: 'Marketing', year: '3', cfu: 9, status: 'passed', grade: 23, lode: false, date: '2026-12-01', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261183', name: 'Rapporti di Lavoro e Relazioni Sindacali nell\'Impresa', year: '3', cfu: 6, status: 'pending', grade: null, lode: false, date: '', plannedDate: '', note: '', hasIntercorso: true, intercorsoGrade: '19' },
+            { id: '261179', name: 'Diritto Commerciale e del Sistema Finanziario', year: '3', cfu: 9, status: 'pending', grade: null, lode: false, date: '', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261018', name: 'Strategia', year: '3', cfu: 6, status: 'pending', grade: null, lode: false, date: '', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261027', name: 'Organizzazione Aziendale', year: '3', cfu: 9, status: 'pending', grade: null, lode: false, date: '', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261169', name: 'Geografia Economica e Politica', year: '3', cfu: 9, status: 'pending', grade: null, lode: false, date: '', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' },
+            { id: '261041', name: 'Business Planning', year: '3', cfu: 6, status: 'pending', grade: null, lode: false, date: '', plannedDate: '', note: '', hasIntercorso: false, intercorsoGrade: '' }
         ];
 
-        // --- ATTIVITÀ EXTRA (6 CFU TOTALI) ---
-        const officialExtras = [
+        const defaultExtras = [
             { id: '261022', name: 'Tirocinio Curriculare', cfu: 3, completed: false },
             { id: '261023', name: 'Prova Finale (Tesi di Laurea)', cfu: 3, completed: false }
         ];
 
-        let exams = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (!exams) {
-            exams = JSON.parse(JSON.stringify(officialExams));
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(exams));
-        }
+        let exams = JSON.parse(localStorage.getItem(KEY_EXAMS)) || JSON.parse(JSON.stringify(defaultExams));
+        let extras = JSON.parse(localStorage.getItem(KEY_EXTRAS)) || JSON.parse(JSON.stringify(defaultExtras));
 
-        let extras = JSON.parse(localStorage.getItem(EXTRA_KEY));
-        if (!extras) {
-            extras = JSON.parse(JSON.stringify(officialExtras));
-            localStorage.setItem(EXTRA_KEY, JSON.stringify(extras));
-        }
+        // Stato UI
+        let activePage = 'libretto';
+        let yearFilter = 'all';
+        let tipIdx = 0;
 
-        let currentFilter = 'all';
-        let trendChartInstance = null;
-        let progressChartInstance = null;
-        let currentTipIndex = 0;
+        // Stato Calendario
+        let calCurrentDate = new Date();
+        let selectedDateStr = toISODate(new Date());
 
-        // --- TIPS FUNZIONALI PER LUIGI ---
-        const functionalTips = [
-            "Hai completato tutto il 1° anno! Ora punta a chiudere i 3 esami rimasti del 2° anno (Diritto Pubblico, Statistica, Sviluppo Rurale) per sbloccare la strada verso la laurea 2027.",
-            "Gli esami da 9 CFU rimasti (Statistica, Sviluppo Rurale, Diritto Commerciale, Organizzazione Aziendale, Geografia Economica) pesano il 50% in più rispetto a quelli da 6 CFU sulla media ponderata.",
-            "Hai già un 19 all'intercorso di Rapporti di Lavoro: sfruttalo per chiudere velocemente la seconda parte e toglierti subito un esame del 3° anno.",
-            "Con 13 esami su 21 già superati (108 CFU), sei quasi al 60% del percorso. Ti mancano 8 esami, il tirocinio e la tesi.",
-            "Ogni punto di media ponderata in più vale +3,66 punti sul voto di partenza alla laurea (su 110). Usa il simulatore qui sotto prima di accettare un voto.",
-            "Ricorda di fare il backup JSON (icona freccia in giù in alto a destra) ogni volta che verbalizzi un nuovo esame sul libretto."
+        // Istanze Grafici
+        let trendChart = null;
+        let progressChart = null;
+
+        const tips = [
+            "1° Anno completato al 100%! Concentrati sui 3 esami rimasti del 2° anno (Diritto Pubblico, Statistica, Sviluppo Rurale).",
+            "Hai già un 19 all'intercorso di Rapporti di Lavoro: chiudi la seconda parte appena puoi per toglierti un esame del 3° anno.",
+            "Gli esami da 9 CFU rimasti (Statistica, Diritto Commerciale, Organizzazione Aziendale) pesano il 50% in più sulla media ponderata.",
+            "Usa la scheda Calendario in basso per fissare le date degli appelli e avere sempre sotto controllo la tabella di marcia 2027."
         ];
 
-        // --- DATA E HEADER ---
-        function updateDateDisplay() {
-            const now = new Date();
-            const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-            let formatted = now.toLocaleDateString('it-IT', options);
-            formatted = formatted.charAt(0).toUpperCase() + formatted.slice(1);
-            document.getElementById('current-date').textContent = formatted;
-            document.getElementById('splash-date').textContent = formatted;
+        function toISODate(d) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
         }
 
-        function showTip() {
-            document.getElementById('smart-tip').textContent = functionalTips[currentTipIndex];
+        // ==========================================
+        // 3. NAVIGAZIONE PAGINE & DATA HEADER
+        // ==========================================
+        function updateDates() {
+            const now = new Date();
+            const opts = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+            let str = now.toLocaleDateString('it-IT', opts);
+            str = str.charAt(0).toUpperCase() + str.slice(1);
+            document.getElementById('splash-date').textContent = str;
+            document.getElementById('header-date').textContent = str;
+        }
+
+        function switchPage(page) {
+            activePage = page;
+            ['libretto', 'calendario', 'grafici'].forEach(p => {
+                const sec = document.getElementById(`page-${p}`);
+                const nav = document.getElementById(`nav-${p}`);
+                if (p === page) {
+                    sec.classList.add('active');
+                    nav.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-sky-400 transition';
+                } else {
+                    sec.classList.remove('active');
+                    nav.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition';
+                }
+            });
+
+            const titles = {
+                libretto: 'Il Mio Libretto',
+                calendario: 'Calendario Appelli',
+                grafici: 'Andamento & Media'
+            };
+            document.getElementById('header-title').textContent = titles[page];
+
+            if (page === 'grafici') {
+                renderCharts();
+                runSimulation();
+            } else if (page === 'calendario') {
+                renderCalendar();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function nextTip() {
-            currentTipIndex = (currentTipIndex + 1) % functionalTips.length;
-            showTip();
+            tipIdx = (tipIdx + 1) % tips.length;
+            document.getElementById('smart-tip').textContent = tips[tipIdx];
         }
 
-        // --- CALCOLI STATISTICHE ---
-        function calculateStats() {
-            const gradedExams = exams.filter(e => e.status === 'passed' && e.grade >= 18);
-            const totalExamsCount = exams.length;
-            const missingExams = exams.filter(e => e.status !== 'passed').length;
-            
+        // ==========================================
+        // 4. CALCOLI & AGGIORNAMENTO LIBRETTO
+        // ==========================================
+        function getStats() {
+            const passed = exams.filter(e => e.status === 'passed' && e.grade >= 18);
+            const missing = exams.filter(e => e.status !== 'passed');
+
             let sumGrades = 0;
             let sumWeighted = 0;
-            let sumGradedCfu = 0;
-            let examsCfuEarned = 0;
+            let sumCfuGraded = 0;
 
-            gradedExams.forEach(e => {
-                const gradeVal = Number(e.grade);
-                const cfuVal = Number(e.cfu);
-                sumGrades += gradeVal;
-                sumWeighted += (gradeVal * cfuVal);
-                sumGradedCfu += cfuVal;
-                examsCfuEarned += cfuVal;
+            passed.forEach(e => {
+                const g = Number(e.grade);
+                const c = Number(e.cfu);
+                sumGrades += g;
+                sumWeighted += g * c;
+                sumCfuGraded += c;
             });
 
-            const extraCfuEarned = extras.filter(ex => ex.completed).reduce((acc, ex) => acc + Number(ex.cfu), 0);
-            const totalCfuEarned = examsCfuEarned + extraCfuEarned;
+            const extraEarnedCfu = extras.filter(x => x.completed).reduce((a, b) => a + Number(b.cfu), 0);
+            const totalExamsCfu = exams.reduce((a, b) => a + Number(b.cfu), 0);
+            const totalExtraCfu = extras.reduce((a, b) => a + Number(b.cfu), 0);
+            const grandTotalCfu = totalExamsCfu + totalExtraCfu; // 183
+            const totalEarnedCfu = sumCfuGraded + extraEarnedCfu;
 
-            const totalExamsCfu = exams.reduce((acc, e) => acc + Number(e.cfu), 0);
-            const totalExtraCfu = extras.reduce((acc, ex) => acc + Number(ex.cfu), 0);
-            const grandTotalCfu = totalExamsCfu + totalExtraCfu; // 183 CFU
-
-            const arithmeticMean = gradedExams.length > 0 ? (sumGrades / gradedExams.length) : 0;
-            const weightedMean = sumGradedCfu > 0 ? (sumWeighted / sumGradedCfu) : 0;
-            const graduationBase = (weightedMean * 110) / 30;
+            const arithmetic = passed.length ? sumGrades / passed.length : 0;
+            const weighted = sumCfuGraded ? sumWeighted / sumCfuGraded : 0;
+            const baseLaurea = (weighted * 110) / 30;
 
             return {
-                gradedExams,
-                completedCount: gradedExams.length,
-                totalExamsCount,
-                missingExams,
-                arithmeticMean,
-                weightedMean,
-                graduationBase,
-                examsCfuEarned,
+                passed,
+                missingCount: missing.length,
+                totalExams: exams.length,
+                arithmetic,
+                weighted,
+                baseLaurea,
+                sumCfuGraded,
                 totalExamsCfu,
-                extraCfuEarned,
+                extraEarnedCfu,
                 totalExtraCfu,
-                totalCfuEarned,
+                totalEarnedCfu,
                 grandTotalCfu,
-                sumWeighted,
-                sumGradedCfu
+                sumWeighted
             };
         }
 
-        // --- AGGIORNAMENTO DASHBOARD ---
-        function updateDashboard() {
-            const stats = calculateStats();
+        function refreshAll() {
+            const st = getStats();
 
-            document.getElementById('kpi-ponderata').textContent = stats.weightedMean.toFixed(2);
-            document.getElementById('kpi-aritmetica').textContent = stats.arithmeticMean.toFixed(2);
-            document.getElementById('kpi-laurea').textContent = stats.graduationBase.toFixed(1);
-            document.getElementById('kpi-mancanti').textContent = stats.missingExams;
-            document.getElementById('kpi-totali-label').textContent = `su ${stats.totalExamsCount}`;
-            document.getElementById('chart-ratio-badge').textContent = `${stats.completedCount} / ${stats.totalExamsCount}`;
+            document.getElementById('kpi-ponderata').textContent = st.weighted.toFixed(2);
+            document.getElementById('kpi-aritmetica').textContent = st.arithmetic.toFixed(2);
+            document.getElementById('kpi-laurea').textContent = st.baseLaurea.toFixed(1);
+            document.getElementById('kpi-mancanti').textContent = st.missingCount;
+            document.getElementById('kpi-totali-sub').textContent = `su ${st.totalExams}`;
 
-            const cfuPercent = Math.min(100, Math.round((stats.totalCfuEarned / stats.grandTotalCfu) * 100));
-            document.getElementById('cfu-text').textContent = `${stats.totalCfuEarned} / ${stats.grandTotalCfu} CFU (${cfuPercent}%)`;
-            document.getElementById('cfu-bar').style.width = `${cfuPercent}%`;
-            document.getElementById('cfu-exams-detail').textContent = `Esami: ${stats.examsCfuEarned} / ${stats.totalExamsCfu} CFU`;
-            document.getElementById('cfu-extra-detail').textContent = `Tirocinio/Tesi: ${stats.extraCfuEarned} / ${stats.totalExtraCfu} CFU`;
+            const pct = Math.min(100, Math.round((st.totalEarnedCfu / st.grandTotalCfu) * 100));
+            document.getElementById('cfu-label').textContent = `${st.totalEarnedCfu} / ${st.grandTotalCfu} CFU (${pct}%)`;
+            document.getElementById('cfu-bar').style.width = `${pct}%`;
+            document.getElementById('cfu-exams-sub').textContent = `Esami: ${st.sumCfuGraded} / ${st.totalExamsCfu} CFU`;
+            document.getElementById('cfu-extra-sub').textContent = `Tirocinio & Tesi: ${st.extraEarnedCfu} / ${st.totalExtraCfu} CFU`;
 
-            renderCharts(stats);
             renderExamsList();
-            renderExtraActivities();
-            runSimulation();
+            renderExtrasList();
+            if (activePage === 'grafici') renderCharts();
+            if (activePage === 'calendario') renderCalendar();
         }
 
-        // --- GRAFICI ---
-        function renderCharts(stats) {
-            const sortedGraded = [...stats.gradedExams].sort((a, b) => {
+        function setYearFilter(yr) {
+            yearFilter = yr;
+            ['all', '1', '2', '3'].forEach(k => {
+                const btn = document.getElementById(`yf-${k}`);
+                btn.className = (k === yr)
+                    ? 'pill-active py-1.5 rounded-lg text-xs transition'
+                    : 'py-1.5 rounded-lg text-xs text-slate-400 font-semibold transition';
+            });
+            renderExamsList();
+        }
+
+        function renderExamsList() {
+            const container = document.getElementById('exams-list-container');
+            container.innerHTML = '';
+
+            const years = yearFilter === 'all' ? ['1', '2', '3'] : [yearFilter];
+
+            years.forEach(yr => {
+                const list = exams.filter(e => e.year === yr);
+                const cfuDone = list.filter(e => e.status === 'passed').reduce((a, b) => a + Number(b.cfu), 0);
+                const cfuTot = list.reduce((a, b) => a + Number(b.cfu), 0);
+                const miss = list.filter(e => e.status !== 'passed').length;
+
+                const headerRight = miss === 0
+                    ? `<span class="text-emerald-400 font-bold"><i class="fa-solid fa-check-circle mr-1"></i>Completato</span>`
+                    : `<span class="text-slate-400">${cfuDone}/${cfuTot} CFU • <span class="text-rose-400 font-bold">${miss} mancanti</span></span>`;
+
+                const block = document.createElement('div');
+                block.className = 'space-y-2';
+                block.innerHTML = `
+                    <div class="flex items-center justify-between px-0.5 text-xs">
+                        <span class="font-extrabold uppercase tracking-wider text-sky-400">${yr}° Anno</span>
+                        <span>${headerRight}</span>
+                    </div>
+                `;
+
+                const sorted = [...list].sort((a, b) => (a.status === b.status ? 0 : a.status === 'pending' ? -1 : 1));
+
+                sorted.forEach(ex => {
+                    let leftBadge = '';
+                    let tags = `<span class="bg-slate-800 px-2 py-0.5 rounded text-slate-300 font-semibold">${ex.cfu} CFU</span>`;
+
+                    if (ex.status === 'passed') {
+                        const voteText = ex.lode ? `${ex.grade}L` : ex.grade;
+                        const colorCls = ex.grade >= 26
+                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                            : 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+                        leftBadge = `
+                            <div class="w-12 h-12 rounded-2xl border ${colorCls} flex flex-col items-center justify-center shrink-0">
+                                <span class="text-base font-black leading-none">${voteText}</span>
+                                <span class="text-[9px] uppercase mt-0.5 opacity-75">Voto</span>
+                            </div>`;
+                        if (ex.date) {
+                            tags += `<span><i class="fa-regular fa-calendar mr-1"></i>${formatShortDate(ex.date)}</span>`;
+                        }
+                    } else {
+                        leftBadge = `
+                            <div class="w-12 h-12 rounded-2xl border bg-amber-500/10 text-amber-400 border-amber-500/25 flex flex-col items-center justify-center shrink-0">
+                                <i class="fa-regular fa-clock text-sm"></i>
+                                <span class="text-[8px] font-bold uppercase mt-1">Manca</span>
+                            </div>`;
+                        if (ex.hasIntercorso) {
+                            const vInt = ex.intercorsoGrade ? `: ${ex.intercorsoGrade}` : '';
+                            tags += `<span class="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-2 py-0.5 rounded font-semibold">Intercorso${vInt}</span>`;
+                        }
+                        if (ex.plannedDate) {
+                            tags += `<span class="text-sky-400 font-semibold"><i class="fa-solid fa-calendar-check mr-1"></i>${formatShortDate(ex.plannedDate)}</span>`;
+                        }
+                    }
+
+                    const card = document.createElement('div');
+                    card.onclick = () => openExamModal(ex.id);
+                    card.className = 'glass-card rounded-2xl p-3 flex items-center justify-between gap-3 active:scale-[0.99] transition cursor-pointer';
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${leftBadge}
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-bold text-white leading-snug line-clamp-2">${ex.name}</h4>
+                                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400 mt-1.5">
+                                    ${tags}
+                                </div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[11px] text-slate-600 shrink-0"></i>
+                    `;
+                    block.appendChild(card);
+                });
+
+                container.appendChild(block);
+            });
+        }
+
+        function renderExtrasList() {
+            const box = document.getElementById('extra-list-container');
+            box.innerHTML = '';
+            extras.forEach(item => {
+                const row = document.createElement('div');
+                row.onclick = () => {
+                    item.completed = !item.completed;
+                    localStorage.setItem(KEY_EXTRAS, JSON.stringify(extras));
+                    refreshAll();
+                };
+                row.className = `glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer border ${item.completed ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-slate-800'}`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-6 h-6 rounded-lg flex items-center justify-center border ${item.completed ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600 bg-slate-900 text-transparent'}">
+                            <i class="fa-solid fa-check text-xs"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-white">${item.name}</h4>
+                            <span class="text-[11px] text-slate-400">${item.cfu} CFU • ${item.completed ? '<span class="text-emerald-400 font-bold">Completato</span>' : 'Da completare'}</span>
+                        </div>
+                    </div>
+                `;
+                box.appendChild(row);
+            });
+        }
+
+        function formatShortDate(iso) {
+            if (!iso) return '';
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y.slice(2)}`;
+        }
+
+        // ==========================================
+        // 5. MODALS ESAME (CRUD)
+        // ==========================================
+        function updateModalVisibility() {
+            const st = document.getElementById('f-status').value;
+            const boxPassed = document.getElementById('box-passed');
+            const boxPending = document.getElementById('box-pending');
+            if (st === 'passed') {
+                boxPassed.classList.remove('hidden');
+                boxPending.classList.add('hidden');
+            } else {
+                boxPassed.classList.add('hidden');
+                boxPending.classList.remove('hidden');
+                toggleIntercorsoBox();
+            }
+        }
+
+        function toggleIntercorsoBox() {
+            const chk = document.getElementById('f-has-intercorso').checked;
+            const gBox = document.getElementById('box-intercorso-grade');
+            chk ? gBox.classList.remove('hidden') : gBox.classList.add('hidden');
+        }
+
+        function openExamModal(id = null) {
+            const modal = document.getElementById('exam-modal');
+            const delBtn = document.getElementById('btn-delete-exam');
+
+            if (id) {
+                const ex = exams.find(e => e.id === id);
+                document.getElementById('modal-exam-title').textContent = 'Modifica Esame';
+                document.getElementById('f-id').value = ex.id;
+                document.getElementById('f-name').value = ex.name;
+                document.getElementById('f-year').value = ex.year;
+                document.getElementById('f-cfu').value = ex.cfu;
+                document.getElementById('f-status').value = ex.status;
+                document.getElementById('f-grade').value = ex.grade || 24;
+                document.getElementById('f-lode').checked = ex.lode || false;
+                document.getElementById('f-date').value = ex.date || toISODate(new Date());
+                document.getElementById('f-planned-date').value = ex.plannedDate || '';
+                document.getElementById('f-has-intercorso').checked = ex.hasIntercorso || false;
+                document.getElementById('f-intercorso-grade').value = ex.intercorsoGrade || '';
+                delBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('modal-exam-title').textContent = 'Nuovo Esame';
+                document.getElementById('f-id').value = '';
+                document.getElementById('f-name').value = '';
+                document.getElementById('f-year').value = '3';
+                document.getElementById('f-cfu').value = '9';
+                document.getElementById('f-status').value = 'pending';
+                document.getElementById('f-grade').value = '25';
+                document.getElementById('f-lode').checked = false;
+                document.getElementById('f-date').value = toISODate(new Date());
+                document.getElementById('f-planned-date').value = '';
+                document.getElementById('f-has-intercorso').checked = false;
+                document.getElementById('f-intercorso-grade').value = '';
+                delBtn.classList.add('hidden');
+            }
+
+            updateModalVisibility();
+            modal.classList.remove('hidden');
+        }
+
+        function closeExamModal() {
+            document.getElementById('exam-modal').classList.add('hidden');
+        }
+
+        function saveExam(e) {
+            e.preventDefault();
+            const id = document.getElementById('f-id').value;
+            const status = document.getElementById('f-status').value;
+            const hasInt = status === 'pending' ? document.getElementById('f-has-intercorso').checked : false;
+
+            const existing = id ? exams.find(x => x.id === id) : null;
+
+            const obj = {
+                id: id || Date.now().toString(),
+                name: document.getElementById('f-name').value.trim(),
+                year: document.getElementById('f-year').value,
+                cfu: Number(document.getElementById('f-cfu').value),
+                status: status,
+                grade: status === 'passed' ? Number(document.getElementById('f-grade').value) : null,
+                lode: status === 'passed' ? document.getElementById('f-lode').checked : false,
+                date: status === 'passed' ? document.getElementById('f-date').value : '',
+                plannedDate: status === 'pending' ? document.getElementById('f-planned-date').value : '',
+                note: existing ? existing.note : '',
+                hasIntercorso: hasInt,
+                intercorsoGrade: hasInt ? document.getElementById('f-intercorso-grade').value.trim() : ''
+            };
+
+            if (id) {
+                const idx = exams.findIndex(x => x.id === id);
+                if (idx !== -1) exams[idx] = obj;
+            } else {
+                exams.push(obj);
+            }
+
+            localStorage.setItem(KEY_EXAMS, JSON.stringify(exams));
+            closeExamModal();
+            refreshAll();
+        }
+
+        function deleteExam() {
+            const id = document.getElementById('f-id').value;
+            if (id && confirm('Eliminare questa materia dal piano di studi?')) {
+                exams = exams.filter(e => e.id !== id);
+                localStorage.setItem(KEY_EXAMS, JSON.stringify(exams));
+                closeExamModal();
+                refreshAll();
+            }
+        }
+
+        // ==========================================
+        // 6. PAGINA CALENDARIO APPELLI
+        // ==========================================
+        function changeMonth(delta) {
+            calCurrentDate.setMonth(calCurrentDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const year = calCurrentDate.getFullYear();
+            const month = calCurrentDate.getMonth();
+
+            const monthTitle = new Date(year, month, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+            document.getElementById('cal-month-title').textContent = monthTitle;
+
+            const firstDay = new Date(year, month, 1).getDay(); // 0 Dom, 1 Lun...
+            const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const grid = document.getElementById('cal-days-grid');
+            grid.innerHTML = '';
+
+            // Mappa date con esami (sia pianificati che già sostenuti)
+            const plannedDates = new Set(exams.filter(e => e.plannedDate).map(e => e.plannedDate));
+            const passedDates = new Set(exams.filter(e => e.date).map(e => e.date));
+            const todayIso = toISODate(new Date());
+
+            for (let i = 0; i < startOffset; i++) {
+                grid.innerHTML += `<div></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isSelected = iso === selectedDateStr;
+                const isToday = iso === todayIso;
+                const hasPlanned = plannedDates.has(iso);
+                const hasPassed = passedDates.has(iso);
+
+                let dotHtml = '';
+                if (hasPlanned) dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-0.5"></span>`;
+                else if (hasPassed) dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-0.5"></span>`;
+                else dotHtml = `<span class="w-1.5 h-1.5 mt-0.5"></span>`;
+
+                let btnCls = 'h-10 rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition ';
+                if (isSelected) {
+                    btnCls += 'gradient-unisannio text-white font-extrabold shadow-md';
+                } else if (isToday) {
+                    btnCls += 'bg-slate-800 text-sky-400 border border-sky-500/40';
+                } else {
+                    btnCls += 'text-slate-300 hover:bg-slate-800/60';
+                }
+
+                const cell = document.createElement('button');
+                cell.className = btnCls;
+                cell.onclick = () => {
+                    selectedDateStr = iso;
+                    renderCalendar();
+                };
+                cell.innerHTML = `<span>${day}</span>${dotHtml}`;
+                grid.appendChild(cell);
+            }
+
+            renderSelectedDayDetails();
+            renderUpcomingList();
+        }
+
+        function renderSelectedDayDetails() {
+            const [y, m, d] = selectedDateStr.split('-');
+            const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
+            let label = dateObj.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+            label = label.charAt(0).toUpperCase() + label.slice(1);
+            document.getElementById('selected-date-label').textContent = label;
+
+            const box = document.getElementById('day-events-list');
+            box.innerHTML = '';
+
+            const dayPlanned = exams.filter(e => e.plannedDate === selectedDateStr);
+            const dayPassed = exams.filter(e => e.date === selectedDateStr);
+
+            if (dayPlanned.length === 0 && dayPassed.length === 0) {
+                box.innerHTML = `<p class="text-xs text-slate-400 py-2">Nessun esame fissato per questo giorno. Tocca "Fissa Esame" per programmarlo.</p>`;
+                return;
+            }
+
+            dayPlanned.forEach(ex => {
+                const el = document.createElement('div');
+                el.className = 'bg-slate-900/90 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between';
+                el.innerHTML = `
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-amber-400">Appello in Programma • ${ex.cfu} CFU</span>
+                        <h4 class="text-sm font-bold text-white mt-0.5">${ex.name}</h4>
+                        ${ex.note ? `<p class="text-[11px] text-slate-400 mt-0.5">${ex.note}</p>` : ''}
+                    </div>
+                    <button onclick="removePlannedDate('${ex.id}')" class="text-xs text-rose-400 p-2"><i class="fa-solid fa-trash"></i></button>
+                `;
+                box.appendChild(el);
+            });
+
+            dayPassed.forEach(ex => {
+                const el = document.createElement('div');
+                el.className = 'bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3 flex items-center justify-between';
+                el.innerHTML = `
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-emerald-400">Verbalizzato • Voto ${ex.grade}${ex.lode ? 'L' : ''}</span>
+                        <h4 class="text-sm font-bold text-white mt-0.5">${ex.name}</h4>
+                    </div>
+                `;
+                box.appendChild(el);
+            });
+        }
+
+        function renderUpcomingList() {
+            const box = document.getElementById('upcoming-exams-list');
+            box.innerHTML = '';
+
+            const upcoming = exams
+                .filter(e => e.status === 'pending' && e.plannedDate)
+                .sort((a, b) => new Date(a.plannedDate) - new Date(b.plannedDate));
+
+            if (upcoming.length === 0) {
+                box.innerHTML = `<div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">Nessun appello futuro inserito nel calendario.</div>`;
+                return;
+            }
+
+            upcoming.forEach(ex => {
+                const card = document.createElement('div');
+                card.onclick = () => {
+                    selectedDateStr = ex.plannedDate;
+                    const [yy, mm] = ex.plannedDate.split('-');
+                    calCurrentDate = new Date(Number(yy), Number(mm) - 1, 1);
+                    renderCalendar();
+                };
+                card.className = 'glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer';
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex flex-col items-center justify-center shrink-0">
+                            <span class="text-sm font-black leading-none">${ex.plannedDate.split('-')[2]}</span>
+                            <span class="text-[9px] uppercase font-bold mt-0.5">${new Date(ex.plannedDate).toLocaleDateString('it-IT', { month: 'short' })}</span>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-bold text-white truncate">${ex.name}</h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${ex.cfu} CFU ${ex.note ? '• ' + ex.note : ''}</p>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-600"></i>
+                `;
+                box.appendChild(card);
+            });
+        }
+
+        function openScheduleModal() {
+            const select = document.getElementById('sched-exam-id');
+            select.innerHTML = '';
+            const pending = exams.filter(e => e.status === 'pending');
+
+            if (pending.length === 0) {
+                alert('Hai già superato tutti gli esami!');
+                return;
+            }
+
+            pending.forEach(ex => {
+                const opt = document.createElement('option');
+                opt.value = ex.id;
+                opt.textContent = `${ex.name} (${ex.cfu} CFU)`;
+                select.appendChild(opt);
+            });
+
+            document.getElementById('sched-date').value = selectedDateStr;
+            document.getElementById('sched-note').value = '';
+            document.getElementById('schedule-modal').classList.remove('hidden');
+        }
+
+        function closeScheduleModal() {
+            document.getElementById('schedule-modal').classList.add('hidden');
+        }
+
+        function saveScheduledExam(e) {
+            e.preventDefault();
+            const id = document.getElementById('sched-exam-id').value;
+            const dt = document.getElementById('sched-date').value;
+            const note = document.getElementById('sched-note').value.trim();
+
+            const ex = exams.find(x => x.id === id);
+            if (ex) {
+                ex.plannedDate = dt;
+                ex.note = note;
+                localStorage.setItem(KEY_EXAMS, JSON.stringify(exams));
+            }
+
+            selectedDateStr = dt;
+            const [yy, mm] = dt.split('-');
+            calCurrentDate = new Date(Number(yy), Number(mm) - 1, 1);
+
+            closeScheduleModal();
+            refreshAll();
+        }
+
+        function removePlannedDate(id) {
+            const ex = exams.find(x => x.id === id);
+            if (ex) {
+                ex.plannedDate = '';
+                ex.note = '';
+                localStorage.setItem(KEY_EXAMS, JSON.stringify(exams));
+                refreshAll();
+            }
+        }
+
+        // ==========================================
+        // 7. PAGINA GRAFICI & SIMULATORE
+        // ==========================================
+        function renderCharts() {
+            const st = getStats();
+            document.getElementById('badge-trend-pond').textContent = `Media: ${st.weighted.toFixed(2)}`;
+            document.getElementById('badge-donut-ratio').textContent = `${st.passed.length} / ${st.totalExams}`;
+
+            const sorted = [...st.passed].sort((a, b) => {
                 if (!a.date) return 1;
                 if (!b.date) return -1;
                 return new Date(a.date) - new Date(b.date);
             });
 
-            const labels = sortedGraded.map(e => e.name.length > 13 ? e.name.substring(0, 13) + '...' : e.name);
-            const gradesData = sortedGraded.map(e => Number(e.grade));
-            
-            let runningWeighted = 0;
-            let runningCfu = 0;
-            const progressiveWeightedData = sortedGraded.map(e => {
-                runningWeighted += Number(e.grade) * Number(e.cfu);
-                runningCfu += Number(e.cfu);
-                return (runningWeighted / runningCfu).toFixed(2);
+            const labels = sorted.map(e => e.name.length > 11 ? e.name.slice(0, 11) + '..' : e.name);
+            const votes = sorted.map(e => Number(e.grade));
+
+            let runSum = 0;
+            let runCfu = 0;
+            const pondTrend = sorted.map(e => {
+                runSum += Number(e.grade) * Number(e.cfu);
+                runCfu += Number(e.cfu);
+                return Number((runSum / runCfu).toFixed(2));
             });
 
-            const ctxTrend = document.getElementById('trendChart').getContext('2d');
-            if (trendChartInstance) trendChartInstance.destroy();
+            const ctx1 = document.getElementById('trendChart').getContext('2d');
+            if (trendChart) trendChart.destroy();
 
-            trendChartInstance = new Chart(ctxTrend, {
+            trendChart = new Chart(ctx1, {
                 type: 'line',
                 data: {
-                    labels: labels.length ? labels : ['Nessun voto'],
+                    labels: labels,
                     datasets: [
                         {
-                            label: 'Voto Esame',
-                            data: gradesData.length ? gradesData : [0],
+                            label: 'Voto',
+                            data: votes,
                             borderColor: '#38bdf8',
                             backgroundColor: 'rgba(56, 189, 248, 0.15)',
                             borderWidth: 2.5,
-                            pointBackgroundColor: '#38bdf8',
                             pointRadius: 3.5,
+                            pointBackgroundColor: '#38bdf8',
                             tension: 0.3,
                             fill: true
                         },
                         {
                             label: 'Media Ponderata',
-                            data: progressiveWeightedData.length ? progressiveWeightedData : [0],
+                            data: pondTrend,
                             borderColor: '#fbbf24',
                             borderWidth: 2,
-                            borderDash: [5, 5],
+                            borderDash: [5, 4],
                             pointRadius: 2,
                             tension: 0.3,
                             fill: false
@@ -608,9 +1213,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: {
-                            labels: { color: '#cbd5e1', font: { size: 11 } }
-                        }
+                        legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
                     },
                     scales: {
                         y: {
@@ -627,19 +1230,18 @@
                 }
             });
 
-            const ctxProg = document.getElementById('progressChart').getContext('2d');
-            if (progressChartInstance) progressChartInstance.destroy();
+            const ctx2 = document.getElementById('progressChart').getContext('2d');
+            if (progressChart) progressChart.destroy();
 
-            progressChartInstance = new Chart(ctxProg, {
+            progressChart = new Chart(ctx2, {
                 type: 'doughnut',
                 data: {
-                    labels: [`Superati (${stats.completedCount})`, `Mancanti (${stats.missingExams})`],
+                    labels: [`Superati (${st.passed.length})`, `Mancanti (${st.missingCount})`],
                     datasets: [{
-                        data: [stats.completedCount, stats.missingExams],
+                        data: [st.passed.length, st.missingCount],
                         backgroundColor: ['#10b981', '#1e293b'],
                         borderColor: ['#10b981', '#475569'],
-                        borderWidth: 2,
-                        hoverOffset: 4
+                        borderWidth: 2
                     }]
                 },
                 options: {
@@ -649,335 +1251,77 @@
                     plugins: {
                         legend: {
                             position: 'bottom',
-                            labels: { color: '#cbd5e1', font: { size: 11 }, padding: 15 }
+                            labels: { color: '#cbd5e1', font: { size: 11 }, padding: 14 }
                         }
                     }
                 }
             });
-        }
-
-        // --- RENDER LISTA ESAMI PER ANNO ---
-        function setFilter(year) {
-            currentFilter = year;
-            ['all', '1', '2', '3'].forEach(tab => {
-                const el = document.getElementById(`filter-${tab}`);
-                if (tab === year) {
-                    el.className = 'tab-active px-3 py-1.5 rounded-lg text-xs font-semibold transition';
-                } else {
-                    el.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
-                }
-            });
-            renderExamsList();
-        }
-
-        function renderExamsList() {
-            const container = document.getElementById('exams-container');
-            container.innerHTML = '';
-
-            const yearsToShow = currentFilter === 'all' ? ['1', '2', '3'] : [currentFilter];
-
-            yearsToShow.forEach(year => {
-                const yearExams = exams.filter(e => e.year === year);
-                const passedYearCfu = yearExams
-                    .filter(e => e.status === 'passed')
-                    .reduce((acc, e) => acc + Number(e.cfu), 0);
-                const totalYearCfu = yearExams.reduce((acc, e) => acc + Number(e.cfu), 0);
-                const missingInYear = yearExams.filter(e => e.status !== 'passed').length;
-
-                const statusLabel = missingInYear === 0 
-                    ? `<span class="text-emerald-400 font-bold"><i class="fa-solid fa-check-circle mr-1"></i>Completato (${passedYearCfu}/${totalYearCfu} CFU)</span>`
-                    : `<span class="text-slate-400">${passedYearCfu}/${totalYearCfu} CFU • <span class="text-rose-400 font-semibold">${missingInYear} mancanti</span></span>`;
-
-                const section = document.createElement('div');
-                section.className = 'space-y-2.5';
-
-                section.innerHTML = `
-                    <div class="flex items-center justify-between px-1">
-                        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">${year}° Anno Accademico</span>
-                        <span class="text-xs font-medium">${statusLabel}</span>
-                    </div>
-                `;
-
-                const list = document.createElement('div');
-                list.className = 'space-y-2.5';
-
-                const sortedYearExams = [...yearExams].sort((a, b) => {
-                    if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
-                    return 0;
-                });
-
-                sortedYearExams.forEach(exam => {
-                    let badgeHtml = '';
-                    let intercorsoBadge = '';
-
-                    if (exam.status === 'passed') {
-                        const gradeDisplay = exam.lode ? `${exam.grade}L` : exam.grade;
-                        const badgeColor = exam.grade >= 26 
-                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' 
-                            : 'bg-sky-500/15 text-sky-400 border-sky-500/30';
-                        badgeHtml = `<div class="w-12 h-12 rounded-xl border ${badgeColor} flex flex-col items-center justify-center shrink-0">
-                            <span class="text-base font-extrabold leading-none">${gradeDisplay}</span>
-                            <span class="text-[9px] uppercase mt-0.5 opacity-80">Voto</span>
-                        </div>`;
-                    } else {
-                        badgeHtml = `<div class="w-12 h-12 rounded-xl border bg-amber-500/10 text-amber-400 border-amber-500/25 flex flex-col items-center justify-center shrink-0">
-                            <i class="fa-regular fa-clock text-sm"></i>
-                            <span class="text-[8px] uppercase font-bold mt-1">Manca</span>
-                        </div>`;
-
-                        if (exam.hasIntercorso) {
-                            const votoInt = exam.intercorsoGrade ? `: ${exam.intercorsoGrade}` : '';
-                            intercorsoBadge = `<span class="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-2 py-0.5 rounded text-[11px] font-semibold">
-                                <i class="fa-solid fa-bookmark mr-1 text-[9px]"></i>Intercorso${votoInt}
-                            </span>`;
-                        }
-                    }
-
-                    const dateStr = exam.status === 'passed' 
-                        ? (exam.date ? new Date(exam.date).toLocaleDateString('it-IT') : 'Superato')
-                        : 'Da sostenere';
-
-                    const card = document.createElement('div');
-                    card.onclick = () => openExamModal(exam.id);
-                    card.className = 'glass-card hover:bg-slate-800/90 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition active:scale-[0.99]';
-                    card.innerHTML = `
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            ${badgeHtml}
-                            <div class="min-w-0">
-                                <h4 class="text-sm font-bold text-white leading-snug">${exam.name}</h4>
-                                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1.5">
-                                    <span class="bg-slate-800 px-2 py-0.5 rounded text-slate-300 font-medium">${exam.cfu} CFU</span>
-                                    ${intercorsoBadge}
-                                    <span><i class="fa-regular fa-calendar mr-1"></i>${dateStr}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <i class="fa-solid fa-pen text-xs text-slate-500 px-1 shrink-0"></i>
-                    `;
-                    list.appendChild(card);
-                });
-
-                section.appendChild(list);
-                container.appendChild(section);
-            });
-        }
-
-        // --- RENDER TIROCINIO E PROVA FINALE ---
-        function renderExtraActivities() {
-            const container = document.getElementById('extra-activities-container');
-            container.innerHTML = '';
-
-            extras.forEach(extra => {
-                const card = document.createElement('div');
-                card.onclick = () => toggleExtraActivity(extra.id);
-                card.className = `glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer transition border ${extra.completed ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-slate-800 hover:bg-slate-800/80'}`;
-                
-                card.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <div class="w-6 h-6 rounded-lg flex items-center justify-center border ${extra.completed ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600 bg-slate-900 text-transparent'}">
-                            <i class="fa-solid fa-check text-xs"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-sm font-bold text-white">${extra.name}</h4>
-                            <span class="text-xs text-slate-400">${extra.cfu} CFU • ${extra.completed ? '<span class="text-emerald-400 font-semibold">Completato</span>' : 'Da completare'}</span>
-                        </div>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function toggleExtraActivity(id) {
-            const item = extras.find(e => e.id === id);
-            if (item) {
-                item.completed = !item.completed;
-                localStorage.setItem(EXTRA_KEY, JSON.stringify(extras));
-                updateDashboard();
-            }
-        }
-
-        // --- SIMULATORE ---
-        function toggleSimulator() {
-            const body = document.getElementById('simulator-body');
-            const chev = document.getElementById('sim-chevron');
-            body.classList.toggle('hidden');
-            chev.classList.toggle('rotate-180');
-            runSimulation();
         }
 
         function runSimulation() {
-            const stats = calculateStats();
-            const simCfu = Number(document.getElementById('sim-cfu').value);
-            const simGrade = Number(document.getElementById('sim-grade').value);
+            const st = getStats();
+            const cfu = Number(document.getElementById('sim-cfu').value);
+            const grade = Number(document.getElementById('sim-grade').value);
 
-            const newWeightedSum = stats.sumWeighted + (simGrade * simCfu);
-            const newCfuSum = stats.sumGradedCfu + simCfu;
-            const newWeightedMean = newCfuSum > 0 ? (newWeightedSum / newCfuSum) : simGrade;
-            const newBaseLaurea = (newWeightedMean * 110) / 30;
+            const newPond = (st.sumWeighted + grade * cfu) / (st.sumCfuGraded + cfu);
+            const newLaurea = (newPond * 110) / 30;
+            const diff = newPond - st.weighted;
+            const sign = diff >= 0 ? `+${diff.toFixed(2)}` : diff.toFixed(2);
 
-            const diff = newWeightedMean - stats.weightedMean;
-            const diffSign = diff >= 0 ? `+${diff.toFixed(2)}` : diff.toFixed(2);
-
-            document.getElementById('sim-res-pond').innerHTML = `${newWeightedMean.toFixed(2)} <span class="text-xs font-normal text-slate-400">(${diffSign})</span>`;
-            document.getElementById('sim-res-laurea').textContent = `${newBaseLaurea.toFixed(1)} / 110`;
+            document.getElementById('sim-pond').innerHTML = `${newPond.toFixed(2)} <span class="text-[11px] font-normal text-slate-400">(${sign})</span>`;
+            document.getElementById('sim-laurea').textContent = `${newLaurea.toFixed(1)} / 110`;
         }
 
-        // --- GESTIONE MODAL ESAME & INTERCORSO ---
-        function toggleModalFields() {
-            const status = document.getElementById('exam-status').value;
-            const gradeContainer = document.getElementById('grade-container');
-            const dateContainer = document.getElementById('date-container');
-            const intercorsoContainer = document.getElementById('intercorso-container');
-
-            if (status === 'passed') {
-                gradeContainer.classList.remove('hidden');
-                dateContainer.classList.remove('hidden');
-                intercorsoContainer.classList.add('hidden');
-            } else {
-                gradeContainer.classList.add('hidden');
-                dateContainer.classList.add('hidden');
-                intercorsoContainer.classList.remove('hidden');
-                toggleIntercorsoInput();
-            }
+        // ==========================================
+        // 8. BACKUP & RIPRISTINO
+        // ==========================================
+        function exportBackup() {
+            const payload = { exams, extras, date: new Date().toISOString() };
+            const uri = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(payload, null, 2));
+            const a = document.createElement('a');
+            a.href = uri;
+            a.download = `libretto_luigi_${toISODate(new Date())}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
         }
 
-        function toggleIntercorsoInput() {
-            const checked = document.getElementById('exam-has-intercorso').checked;
-            const box = document.getElementById('intercorso-grade-box');
-            if (checked) {
-                box.classList.remove('hidden');
-            } else {
-                box.classList.add('hidden');
-            }
-        }
-
-        function openExamModal(id = null) {
-            const modal = document.getElementById('exam-modal');
-            const form = document.getElementById('exam-form');
-            const deleteBtn = document.getElementById('delete-btn');
-            form.reset();
-
-            if (id) {
-                const exam = exams.find(e => e.id === id);
-                document.getElementById('modal-title').textContent = 'Modifica Esame';
-                document.getElementById('exam-id').value = exam.id;
-                document.getElementById('exam-name').value = exam.name;
-                document.getElementById('exam-year').value = exam.year;
-                document.getElementById('exam-cfu').value = exam.cfu;
-                document.getElementById('exam-status').value = exam.status;
-                document.getElementById('exam-grade').value = exam.grade || 24;
-                document.getElementById('exam-lode').checked = exam.lode || false;
-                document.getElementById('exam-date').value = exam.date || new Date().toISOString().split('T')[0];
-                document.getElementById('exam-has-intercorso').checked = exam.hasIntercorso || false;
-                document.getElementById('exam-intercorso-grade').value = exam.intercorsoGrade || '';
-                deleteBtn.classList.remove('hidden');
-            } else {
-                document.getElementById('modal-title').textContent = 'Aggiungi Nuovo Esame';
-                document.getElementById('exam-id').value = '';
-                document.getElementById('exam-status').value = 'pending';
-                document.getElementById('exam-date').value = new Date().toISOString().split('T')[0];
-                document.getElementById('exam-has-intercorso').checked = false;
-                document.getElementById('exam-intercorso-grade').value = '';
-                deleteBtn.classList.add('hidden');
-            }
-
-            toggleModalFields();
-            modal.classList.remove('hidden');
-        }
-
-        function closeExamModal() {
-            document.getElementById('exam-modal').classList.add('hidden');
-        }
-
-        function saveExam(e) {
-            e.preventDefault();
-            const id = document.getElementById('exam-id').value;
-            const status = document.getElementById('exam-status').value;
-            const hasIntercorso = status === 'pending' ? document.getElementById('exam-has-intercorso').checked : false;
-            
-            const examData = {
-                id: id || Date.now().toString(),
-                name: document.getElementById('exam-name').value.trim(),
-                year: document.getElementById('exam-year').value,
-                cfu: Number(document.getElementById('exam-cfu').value),
-                status: status,
-                grade: status === 'passed' ? Number(document.getElementById('exam-grade').value) : null,
-                lode: status === 'passed' ? document.getElementById('exam-lode').checked : false,
-                date: status === 'passed' ? document.getElementById('exam-date').value : '',
-                hasIntercorso: hasIntercorso,
-                intercorsoGrade: hasIntercorso ? document.getElementById('exam-intercorso-grade').value.trim() : ''
-            };
-
-            if (id) {
-                const index = exams.findIndex(item => item.id === id);
-                if (index !== -1) exams[index] = examData;
-            } else {
-                exams.push(examData);
-            }
-
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(exams));
-            closeExamModal();
-            updateDashboard();
-        }
-
-        function deleteCurrentExam() {
-            const id = document.getElementById('exam-id').value;
-            if (id && confirm('Vuoi eliminare questo esame dal libretto?')) {
-                exams = exams.filter(e => e.id !== id);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(exams));
-                closeExamModal();
-                updateDashboard();
-            }
-        }
-
-        // --- BACKUP E RIPRISTINO ---
-        function exportData() {
-            const backup = { exams, extras, exportedAt: new Date().toISOString() };
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup, null, 2));
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute("href", dataStr);
-            downloadAnchor.setAttribute("download", `libretto_unisannio_luigi_${new Date().toISOString().split('T')[0]}.json`);
-            document.body.appendChild(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
-        }
-
-        function importData(event) {
-            const file = event.target.files[0];
+        function importBackup(e) {
+            const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = ev => {
                 try {
-                    const imported = JSON.parse(e.target.result);
-                    if (imported.exams && Array.isArray(imported.exams)) {
-                        exams = imported.exams;
-                        if (imported.extras) extras = imported.extras;
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(exams));
-                        localStorage.setItem(EXTRA_KEY, JSON.stringify(extras));
-                        updateDashboard();
-                        alert('Backup ripristinato con successo!');
+                    const data = JSON.parse(ev.target.result);
+                    if (Array.isArray(data.exams)) {
+                        exams = data.exams;
+                        if (Array.isArray(data.extras)) extras = data.extras;
+                        localStorage.setItem(KEY_EXAMS, JSON.stringify(exams));
+                        localStorage.setItem(KEY_EXTRAS, JSON.stringify(extras));
+                        refreshAll();
+                        alert('Backup ripristinato!');
                     }
-                } catch (err) {
-                    alert('File di backup non valido.');
+                } catch {
+                    alert('File non valido.');
                 }
             };
             reader.readAsText(file);
         }
 
-        function resetToOfficialPlan() {
-            if (confirm('Vuoi ripristinare i dati iniziali del tuo piano di studi (13 esami superati + 8 mancanti + intercorso 19)?')) {
-                exams = JSON.parse(JSON.stringify(officialExams));
-                extras = JSON.parse(JSON.stringify(officialExtras));
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(exams));
-                localStorage.setItem(EXTRA_KEY, JSON.stringify(extras));
-                updateDashboard();
+        function resetPlan() {
+            if (confirm('Ripristinare i dati ufficiali del tuo libretto (13 superati + 8 mancanti)?')) {
+                exams = JSON.parse(JSON.stringify(defaultExams));
+                extras = JSON.parse(JSON.stringify(defaultExtras));
+                localStorage.setItem(KEY_EXAMS, JSON.stringify(exams));
+                localStorage.setItem(KEY_EXTRAS, JSON.stringify(extras));
+                refreshAll();
             }
         }
 
-        // --- AVVIO ---
-        updateDateDisplay();
-        showTip();
-        updateDashboard();
+        // AVVIO INIZIALE
+        updateDates();
+        nextTip();
+        refreshAll();
     </script>
 </body>
 </html>
