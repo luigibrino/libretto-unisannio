@@ -10,7 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
         
         body {
             font-family: 'Inter', sans-serif;
@@ -58,16 +58,43 @@
             border-color: #3b82f6 !important;
             outline: none;
         }
+
+        /* Animazione Splash Screen 3 Secondi */
+        @keyframes progressFill {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+        .splash-progress {
+            animation: progressFill 3s linear forwards;
+        }
+        .splash-fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
     </style>
 </head>
-<body class="antialiased selection:bg-blue-500 selection:text-white">
+<body class="antialiased selection:bg-blue-500 selection:text-white overflow-hidden" id="app-body">
 
-    <!-- HEADER & BENVENUTO -->
+    <!-- SPLASH SCREEN DI BENVENUTO (3 SECONDI) -->
+    <div id="welcome-splash" class="fixed inset-0 z-[100] bg-slate-950 flex flex-col items-center justify-center p-6 text-center transition-opacity duration-500">
+        <div class="w-16 h-16 rounded-2xl gradient-unisannio flex items-center justify-center shadow-2xl shadow-blue-500/30 mb-6">
+            <i class="fa-solid fa-graduation-cap text-3xl text-white"></i>
+        </div>
+        <p id="splash-date" class="text-xs sm:text-sm font-semibold text-sky-400 uppercase tracking-widest mb-2">Caricamento...</p>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white mb-3">BENVENUTO LUIGI</h1>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-xs">Economia Aziendale • Università degli Studi del Sannio • Matr. 261008432</p>
+        
+        <div class="w-48 bg-slate-800 h-1.5 rounded-full overflow-hidden mt-8">
+            <div class="gradient-unisannio h-full splash-progress"></div>
+        </div>
+    </div>
+
+    <!-- HEADER PRINCIPALE -->
     <header class="sticky top-0 z-30 glass-card border-b border-slate-800 px-4 py-4">
         <div class="max-w-3xl mx-auto flex justify-between items-center">
             <div>
                 <p id="current-date" class="text-xs font-medium text-sky-400 uppercase tracking-wider mb-0.5">Caricamento data...</p>
-                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">BENVENUTO LUIGI</h1>
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Libretto Universitario</h1>
                 <p class="text-xs text-slate-400 mt-0.5">Economia Aziendale (L-18) • <span class="text-slate-300 font-medium">Unisannio</span> • Matr. 261008432</p>
             </div>
             <div class="flex gap-2">
@@ -324,7 +351,7 @@
                     </div>
                 </div>
 
-                <!-- SEZIONE PROVA INTERCORSO (Visibile quando l'esame è Da Sostenere) -->
+                <!-- SEZIONE PROVA INTERCORSO -->
                 <div id="intercorso-container" class="bg-slate-900/90 border border-purple-500/30 rounded-2xl p-3.5 space-y-3 hidden">
                     <label class="flex items-center gap-2.5 cursor-pointer">
                         <input type="checkbox" id="exam-has-intercorso" onchange="toggleIntercorsoInput()" class="w-4 h-4 rounded accent-purple-500">
@@ -354,6 +381,19 @@
     </div>
 
     <script>
+        // --- GESTIONE SPLASH SCREEN 3 SECONDI ---
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('welcome-splash');
+                const body = document.getElementById('app-body');
+                splash.classList.add('splash-fade-out');
+                body.classList.remove('overflow-hidden');
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                }, 500);
+            }, 3000);
+        });
+
         // --- CHIAVI LOCALSTORAGE ---
         const STORAGE_KEY = 'unisannio_luigi_piano_v2';
         const EXTRA_KEY = 'unisannio_luigi_extra_v2';
@@ -429,6 +469,7 @@
             let formatted = now.toLocaleDateString('it-IT', options);
             formatted = formatted.charAt(0).toUpperCase() + formatted.slice(1);
             document.getElementById('current-date').textContent = formatted;
+            document.getElementById('splash-date').textContent = formatted;
         }
 
         function showTip() {
@@ -660,7 +701,6 @@
                 const list = document.createElement('div');
                 list.className = 'space-y-2.5';
 
-                // Ordina mettendo prima gli esami da sostenere (se nell'anno ci sono mancanti) o per data
                 const sortedYearExams = [...yearExams].sort((a, b) => {
                     if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
                     return 0;
@@ -941,5 +981,3 @@
     </script>
 </body>
 </html>
-
-```
